@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Da Câmera ao JPEG e JPEG XL</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --accent-2: #a78bfa;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px;
+    }
+
+    .deck {
+      max-width: 1040px;
+      width: 100%;
+      margin: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .slide { display: none; }
+    .slide.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    h1 { font-size: 1.9rem; margin-bottom: 8px; line-height: 1.2; }
+    h2 { font-size: 1.05rem; color: var(--accent-2); margin-bottom: 18px; font-weight: 500; }
+
+    ul { list-style: none; display: grid; gap: 12px; }
+    li {
+      background: rgba(15, 23, 42, 0.55);
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 8px;
+      line-height: 1.4;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+    li strong { color: var(--text); }
+
+    figure.visual-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    figure.visual-box img {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    figcaption {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: rgba(56, 189, 248, 0.12); color: var(--text); }
+    td { color: var(--muted); }
+
+    .controls {
+      max-width: 1040px;
+      width: 100%;
+      margin: 16px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { border-color: var(--accent); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .counter { color: var(--muted); font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <main class="deck">
+    <section class="slide active">
+      <span class="tag">Slide 1</span>
+      <h1>O que é Compressão (Sem Perda vs. Com Perda)</h1>
+      <h2>Guardar a mesma informação ocupando menos espaço</h2>
+      <div class="layout">
+        <ul>
+          <li><strong>Sem perda:</strong> volta 100% igual ao original. Troca repetições por atalhos (ex.: <code>AAAAABBB</code> → <code>5xA, 3xB</code>). Usado em <code>.zip</code>, textos e planilhas.</li>
+          <li><strong>Com perda:</strong> descarta detalhes que o olho ou ouvido percebem pouco; não volta idêntico. Usado em fotos (<code>JPEG</code>), áudio (<code>MP3</code>) e vídeo (<code>MP4</code>).</li>
+          <li><strong>Tamanho vs. peso:</strong> comprimir uma foto não muda a resolução em pixels, mas reduz o peso em bytes.</li>
+        </ul>
+        <figure class="visual-box">
+          <img src="" alt="Sem perda vs. com perda" onerror="this.style.display='none'" />
+          <figcaption>Ilustração: sem perda (exato) vs. com perda (aproximado)</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="tag">Slide 2</span>
+      <h1>Da Câmera ao Arquivo</h1>
+      <h2>Como nasce uma foto digital</h2>
+      <div class="layout">
+        <ul>
+          <li><strong>1. Luz → Sensor:</strong> a lente foca a luz e o sensor mede a intensidade luminosa em cada pixel.</li>
+          <li><strong>2. Sinal → Números:</strong> o conversor analógico-digital (ADC) transforma carga elétrica em valores numéricos.</li>
+          <li><strong>3. Processamento (ISP):</strong> ajusta balanço de branco, ruído e monta a grade de cores <strong>RGB</strong>.</li>
+          <li><strong>4. Saída:</strong> salva como <strong>RAW</strong> (dados brutos) ou passa pela compressão (como <strong>JPEG</strong>).</li>
+        </ul>
+        <figure class="visual-box">
+          <img src="" alt="Sensor da câmera" onerror="this.style.display='none'" />
+          <figcaption>Ilustração: lente, sensor e conversão em sinal digital</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="tag">Slide 3</span>
+      <h1>Como o JPEG Funciona (na prática)</h1>
+      <h2>Compressão com perda focada na visão humana</h2>
+      <div class="layout">
+        <ul>
+          <li><strong>1. YCbCr:</strong> separa <strong>brilho (Y)</strong> de <strong>cor (Cb, Cr)</strong> — o olho humano é mais sensível ao brilho.</li>
+          <li><strong>2. Subamostragem:</strong> reduz a resolução de cor para economizar dados sem impacto forte no visual.</li>
+          <li><strong>3. Blocos 8×8 + DCT:</strong> fatia em grades de 8×8 pixels e reorganiza os valores em frequências.</li>
+          <li><strong>4. Quantização:</strong> divide por uma tabela e arredonda; detalhes muito finos viram <strong>zero</strong>.</li>
+        </ul>
+        <figure class="visual-box">
+          <img src="" alt="Pipeline JPEG" onerror="this.style.display='none'" />
+          <figcaption>Ilustração: YCbCr → subamostragem → 8×8/DCT → quantização</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="tag">Slide 4</span>
+      <h1>Como o JPEG Vira Binário (<code>0</code>s e <code>1</code>s)</h1>
+      <h2>Do bloco de números ao arquivo <code>.jpg</code></h2>
+      <div class="layout">
+        <ul>
+          <li><strong>Leitura em zigue-zague:</strong> percorre o bloco 8×8 em diagonal para agrupar zeros no final.</li>
+          <li><strong>RLE + Huffman:</strong> resume repetições/zeros e dá códigos binários curtos ao que aparece mais.</li>
+          <li><strong>Empacotamento:</strong> junta os bits em bytes com marcadores/cabeçalhos.</li>
+          <li><strong>Leitura de volta:</strong> o visualizador faz o caminho inverso e reconstrói uma aproximação.</li>
+        </ul>
+        <figure class="visual-box">
+          <img src="" alt="Zigue-zague e binário" onerror="this.style.display='none'" />
+          <figcaption>Ilustração: percurso em zigue-zague e fluxo de bits</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="tag">Slide 5</span>
+      <h1>Como Funciona o JPEG XL (<code>.jxl</code>)</h1>
+      <h2>Formato moderno (ISO/IEC 18181) versátil e eficiente</h2>
+      <div class="layout">
+        <ul>
+          <li><strong>VarDCT:</strong> compressão com perdas evoluída, com blocos adaptativos.</li>
+          <li><strong>Modular:</strong> faz compressão <strong>sem perda</strong> e com perdas por predição.</li>
+          <li><strong>Recursos extras:</strong> transparência (alfa), HDR / alta profundidade de cor e animação.</li>
+          <li><strong>Recompressão de JPEG:</strong> reduz <code>.jpg</code> existentes e permite restaurar o original sem nova perda.</li>
+        </ul>
+        <figure class="visual-box">
+          <img src="" alt="Eficiência JPEG XL" onerror="this.style.display='none'" />
+          <figcaption>Ilustração: VarDCT, Modular e ganho de eficiência</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="tag">Slide 6</span>
+      <h1>JPEG vs. JPEG XL: Comparativo</h1>
+      <h2>Principais diferenças no dia a dia</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Critério</th>
+            <th>JPEG (<code>.jpg</code>)</th>
+            <th>JPEG XL (<code>.jxl</code>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Compressão</strong></td>
+            <td>Apenas com perda</td>
+            <td>Com perda (VarDCT) e sem perda (Modular)</td>
+          </tr>
+          <tr>
+            <td><strong>Blocos</strong></td>
+            <td>Fixos em 8×8</td>
+            <td>Adaptativos (múltiplos tamanhos)</td>
+          </tr>
+          <tr>
+            <td><strong>Transparência / HDR</strong></td>
+            <td>Não tem transparência; 8 bits</td>
+            <td>Suporta alfa, HDR e alta profundidade de cor</td>
+          </tr>
+          <tr>
+            <td><strong>Compatibilidade</strong></td>
+            <td>Universal</td>
+            <td>Em expansão; pode exigir fallback</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="slide">
+      <span class="tag">Slide 7</span>
+      <h1>Quando Usar Cada Um</h1>
+      <h2>Resumo prático para escolher rápido</h2>
+      <div class="layout">
+        <ul>
+          <li><strong>Use JPEG:</strong> quando precisar de compatibilidade imediata em qualquer lugar sem se preocupar com suporte.</li>
+          <li><strong>Use JPEG XL:</strong> quando quiser arquivos menores em alta qualidade, transparência/HDR num único formato ou arquivar <code>.jpg</code> sem nova perda.</li>
+        </ul>
+        <figure class="visual-box">
+          <img src="" alt="Escolha de formato" onerror="this.style.display='none'" />
+          <figcaption>Ilustração: compatibilidade universal vs. recursos modernos</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <nav class="controls">
+    <button id="prevBtn" type="button">← Anterior</button>
+    <span class="counter" id="counter">Slide 1 de 7</span>
+    <button id="nextBtn" type="button">Próximo →</button>
+  </nav>
+
+  <script defer>
+    const slides = document.querySelectorAll('.slide');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const counter = document.getElementById('counter');
+    let index = 0;
+    const images = document.getElementsByTagName('img')
+    images[0].src = './images/slide0.jpg'
+    images[1].src = './images/slide1.jpg'
+    images[2].src = './images/slide2.png'
+    images[3].src = './images/slide3.jpg'
+    images[4].src = './images/slide4.jpg'
+    images[5].src = './images/slide5.jpg'
+
+
+
+    console.log(images)
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === index));
+      counter.textContent = `Slide ${index + 1} de ${slides.length}`;
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = index === slides.length - 1;
+    }
+
+    prevBtn.addEventListener('click', () => { if (index > 0) { index--; render(); } });
+    nextBtn.addEventListener('click', () => { if (index < slides.length - 1) { index++; render(); } });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' && index < slides.length - 1) { index++; render(); }
+      if (e.key === 'ArrowLeft' && index > 0) { index--; render(); }
+    });
+  </script>
+</body>
+</html>
